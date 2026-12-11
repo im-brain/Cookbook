@@ -180,6 +180,8 @@ document.getElementById("add-recipe-button").addEventListener("click", function 
   homeMessage.hidden = true;   // and the "Saved" message on the home screen
   autofillCard.hidden = false; // "Fill in automatically" is only for new recipes
   autofillMessage.hidden = true;
+  updateAutofillButton();      // "Fill in" (the box is empty again)
+  quickAdding = null;
   setFormPhoto(null);
   showScreen(formScreen);
 });
@@ -215,6 +217,7 @@ form.addEventListener("submit", function (event) {
 
   // Collect everything from the form into one "recipe" (see recipeFromForm below).
   const recipe = recipeFromForm();
+  if (event.submitter) { quickAdding = null; }   // tapped Save itself, not "Add"
 
   // A title of only spaces doesn't count.
   if (recipe.current.title === "") {
@@ -249,7 +252,14 @@ form.addEventListener("submit", function (event) {
   }
 
   // Saved! Go home and say so.
-  showHomeMessage("✓ Saved “" + recipe.current.title + "”.");
+  if (quickAdding) {
+    showHomeMessage("✓ Saved “" + recipe.current.title + "”" +
+      (quickAdding.guessed ? " with a guess at its main ingredients" : "") +
+      ". Open it and tap Edit to add more any time.");
+    quickAdding = null;
+  } else {
+    showHomeMessage("✓ Saved “" + recipe.current.title + "”.");
+  }
   refreshHome();
   showScreen(homeScreen);
 });
@@ -1964,6 +1974,7 @@ document.getElementById("pick-close").addEventListener("click", function () {
 
 const autofillCard = document.getElementById("autofill-card");
 const autofillText = document.getElementById("autofill-text");
+const autofillGo = document.getElementById("autofill-go");
 const autofillMessage = document.getElementById("autofill-message");
 
 // Headings that start a part of the recipe. They must be short lines, e.g. "Ingredients" or "Instructions:".
@@ -2139,11 +2150,82 @@ function showAutofillMessage(text) {
   autofillMessage.hidden = false;
 }
 
-// "Fill in" button.
+// ---------- Quick add (Version 40) ----------
+// Type just a dish's name in the box (one short line, not a link) and the button
+// says "Add": it saves the recipe at once, with the name as its title and a guess
+// at its main ingredients (see guessIngredientsFromName in js/ingredients.js).
+let quickAdding = null;   // set while "Add" is saving, for the "Saved" message
+
+function isQuickName(text) {
+  const trimmed = text.trim();
+  return trimmed !== "" && trimmed.indexOf("\n") === -1 && trimmed.length <= 120 &&
+    !/^https?:\/\//i.test(trimmed);
+}
+
+function updateAutofillButton() {
+  autofillGo.textContent = isQuickName(autofillText.value) ? "Add" : "Fill in";
+}
+autofillText.addEventListener("input", function () {
+  updateAutofillButton();
+  autofillMessage.hidden = true;
+});
+
+// A ready-made "My own" recipe with just a name (used by This Week's "+ Add as a new recipe").
+// Same fields, in the same order, as recipeFromForm.
+function makeQuickRecipe(name) {
+  const today = todayAsText();
+  const title = name.trim().replace(/\s+/g, " ").slice(0, 200);
+  return {
+    id: makeId(),
+    kind: "mine",
+    source: "",
+    current: {
+      title: title,
+      ingredients: parseIngredients(guessIngredientsFromName(title)),
+      steps: [],
+      servings: null,
+      timeMinutes: null,
+      tags: []
+    },
+    original: null,
+    notes: "",
+    createdAt: today,
+    updatedAt: today
+  };
+}
+
+// "Add": put the name in the Title box (and guessed ingredients if none were typed), then save
+// through the normal Save, so anything already chosen below (tags, notes…) is kept.
+function quickAddFromForm(name) {
+  const title = name.trim().replace(/\s+/g, " ");
+  const titleBox = form.elements.title;
+  if (titleBox.value.trim() !== "" && titleBox.value.trim() !== title &&
+      !window.confirm("Use “" + title + "” as the title?\n\nIt replaces “" + titleBox.value.trim() + "”.")) {
+    return;
+  }
+  titleBox.value = title;
+  let guessed = false;
+  if (readList(ingredientsList).length === 0) {
+    const guess = guessIngredientsFromName(title);
+    if (guess.length > 0) {
+      fillEditList(ingredientsList, guess);
+      ingredientsList.querySelectorAll("textarea").forEach(fitHeight);
+      guessed = true;
+    }
+  }
+  quickAdding = { guessed: guessed };
+  form.requestSubmit();
+}
+
+// "Fill in" button (says "Add" when the box holds just a name).
 document.getElementById("autofill-go").addEventListener("click", function () {
   const text = autofillText.value.trim();
   if (text === "") {
-    showAutofillMessage("First paste a recipe into the box above.");
+    showAutofillMessage("First paste a recipe, or type a dish's name, in the box above.");
+    return;
+  }
+  if (isQuickName(text)) {
+    quickAddFromForm(text);
     return;
   }
   if (/^https?:\/\/\S+$/i.test(text)) {
@@ -2174,7 +2256,6 @@ document.getElementById("autofill-go").addEventListener("click", function () {
 // This address isn't secret: the helper only answers the cookbook's own website.
 const HELPER_URL = "https://cookbook-helper.heydenberkbrian.workers.dev/";   // set up on Cloudflare (step 17)
 
-const autofillGo = document.getElementById("autofill-go");
 
 // Are two links the same recipe page? Ignores http/https, "www.", a final "/", and "#..." at the end.
 function sameLink(a, b) {
@@ -2319,6 +2400,7 @@ document.getElementById("autofill-paste").addEventListener("click", async functi
     }
     autofillText.value = text;
     autofillMessage.hidden = true;
+    updateAutofillButton();
   } catch (error) {
     showAutofillMessage("Couldn't paste. Press and hold in the box, then tap Paste.");
   }

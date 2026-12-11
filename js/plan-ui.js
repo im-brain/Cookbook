@@ -385,10 +385,15 @@ function renderSheet() {
   });
   const list = document.getElementById("sheet-recipes");
   list.innerHTML = "";
-  if (recipes.length === 0) {
+  // Quick add (Version 40): a typed name that isn't a saved recipe can become one.
+  const typed = sheet.query.trim().replace(/\s+/g, " ");
+  const canQuickAdd = typed !== "" && !recipes.some(function (r) { return simplify(r.current.title) === simplify(typed); });
+  if (canQuickAdd) {
+    // no "nothing matches" line: the "+ Add …" row below takes its place
+  } else if (recipes.length === 0) {
     const none = document.createElement("li");
     none.className = "sheet-empty";
-    none.textContent = "You have no recipes yet. Add one in the Cookbook first.";
+    none.textContent = "You have no recipes yet. Type a dish's name above to add one.";
     list.append(none);
   } else if (shown.length === 0) {
     const none = document.createElement("li");
@@ -396,6 +401,31 @@ function renderSheet() {
     none.textContent = "No recipe matches that.";
     list.append(none);
   }
+  if (canQuickAdd) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sheet-recipe sheet-quick-add";
+    button.id = "sheet-quick-add";
+    const plus = document.createElement("span");
+    plus.className = "sheet-quick-plus";
+    plus.setAttribute("aria-hidden", "true");
+    plus.textContent = "+";
+    const text = document.createElement("span");
+    text.className = "sheet-recipe-text";
+    const title = document.createElement("span");
+    title.className = "sheet-recipe-title";
+    title.textContent = "Add “" + typed.slice(0, 120) + "”";
+    const details = document.createElement("span");
+    details.className = "sheet-recipe-details";
+    details.textContent = "as a new recipe";
+    text.append(title, details);
+    button.append(plus, text);
+    button.addEventListener("click", function () { quickAddInSheet(typed); });
+    item.append(button);
+    list.prepend(item);
+  }
+
   shown.forEach(function (recipe) {
     const item = document.createElement("li");
     const button = document.createElement("button");
@@ -431,6 +461,21 @@ function renderSheet() {
     document.getElementById("sheet-servings-minus").disabled = sheet.servings <= 1;
     document.getElementById("sheet-servings-plus").disabled = sheet.servings >= 99;
   }
+}
+
+// Save a typed name as a new "My own" recipe (just its name and a guess at its main
+// ingredients) and pick it for this day. Edit it later in the Cookbook to add more.
+function quickAddInSheet(name) {
+  const recipe = makeQuickRecipe(name.slice(0, 120));
+  const result = saveNewRecipe(recipe);
+  if (!result.ok) {
+    sheetProblem(result.problem);
+    return;
+  }
+  refreshHome();
+  pickSheetRecipe(recipe);
+  sheetMessage.textContent = "✓ Added “" + recipe.current.title + "” to your Cookbook. Open it there later to add more.";
+  sheetMessage.hidden = false;
 }
 
 function pickSheetRecipe(recipe) {
