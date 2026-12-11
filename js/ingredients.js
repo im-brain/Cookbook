@@ -427,6 +427,27 @@ function scaleIngredient(ingredient, factor) {
   return { before: layout.before, scaled: scaled, rest: layout.rest };
 }
 
+// ---------- Quick add (Version 40) ----------
+// Guess the main ingredients from a dish's name, e.g.
+// "Chicken pesto with spaghetti squash" → ["chicken pesto", "spaghetti squash"].
+// Only a guess: the name is cut at "with", "and", "&", "+", "w/", "over" and commas.
+// A name with nothing to cut ("Lasagna") gives no ingredients, since the dish name
+// itself is rarely something you'd buy. Never throws.
+const QUICK_FILLER = /^(?:easy|quick|simple|homemade|home made|best|classic|my|mom's|moms|grandma's|the|a|an|some|fresh)\s+/;
+function guessIngredientsFromName(name) {
+  const text = String(name || "").toLowerCase().replace(/[()[\]]/g, " ").replace(/\s+/g, " ").trim();
+  if (text === "" || text.length > 120) { return []; }
+  const parts = [];
+  text.split(/\s*(?:,|&|\+|\bw\/|\bwith\b|\band\b|\bover\b)\s*/).forEach(function (part) {
+    let item = part.trim();
+    let before;
+    do { before = item; item = item.replace(QUICK_FILLER, ""); } while (item !== before);
+    item = item.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "").trim();
+    if (item !== "" && parts.indexOf(item) === -1 && parts.length < 8) { parts.push(item); }
+  });
+  return parts.length >= 2 ? parts : [];
+}
+
 // Lets the Node checks load this file.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -435,6 +456,7 @@ if (typeof module !== "undefined" && module.exports) {
     ingredientText: ingredientText, ingredientTexts: ingredientTexts, cleanIngredient: cleanIngredient,
     cleanIngredientList: cleanIngredientList, upgradeIngredients: upgradeIngredients,
     scaleIngredient: scaleIngredient, LEADING_AMOUNT: LEADING_AMOUNT,
-    ingredientFromParts: ingredientFromParts, amountText: amountText, UNIT_PLURALS: UNIT_PLURALS
+    ingredientFromParts: ingredientFromParts, amountText: amountText, UNIT_PLURALS: UNIT_PLURALS,
+    guessIngredientsFromName: guessIngredientsFromName
   };
 }

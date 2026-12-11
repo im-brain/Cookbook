@@ -258,4 +258,21 @@ check("ingredientFromParts: checks and odd input", function () {
   assert.strictEqual(I.ingredientFromParts({ unit: "cup", item: "milk" }).text, "milk");
 });
 
+check("guessIngredientsFromName: quick add", function () {
+  const G = I.guessIngredientsFromName;
+  assert.deepStrictEqual(G("Chicken pesto with spaghetti squash"), ["chicken pesto", "spaghetti squash"]);
+  assert.deepStrictEqual(G("Steak and potatoes"), ["steak", "potatoes"]);
+  assert.deepStrictEqual(G("Salmon, rice & broccoli"), ["salmon", "rice", "broccoli"]);
+  assert.deepStrictEqual(G("Easy tacos w/ the salsa"), ["tacos", "salsa"]);
+  assert.deepStrictEqual(G("Meatballs over polenta"), ["meatballs", "polenta"]);
+  assert.deepStrictEqual(G("Eggs + toast"), ["eggs", "toast"]);
+  assert.deepStrictEqual(G("  Rice  and   rice "), []);
+  assert.deepStrictEqual(G("Lasagna"), []);
+  assert.deepStrictEqual(G("Sandwich (with chips)"), ["sandwich", "chips"]);
+  assert.deepStrictEqual(G(""), []);
+  assert.deepStrictEqual(G(null), []);
+  assert.deepStrictEqual(G("x".repeat(121) + " and y"), []);
+  assert.ok(G("Bandana with candy").indexOf("bandana") !== -1);   // "and" inside a word isn't a cut
+});
+
 console.log(passed + " checks passed" + (process.exitCode ? ", some FAILED" : ""));

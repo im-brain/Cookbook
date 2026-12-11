@@ -2430,6 +2430,21 @@ body.sheet-open { overflow: hidden; }
   cursor: pointer;
 }
 .sheet-recipe .plan-thumb { width: 48px; height: 48px; }
+/* Quick add (Version 40): "+ Add “…” as a new recipe" at the top of the list. */
+.sheet-quick-plus {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--r-md);
+  color: var(--accent);
+  font-size: 26px;
+  line-height: 1;
+}
+.sheet-quick-add .sheet-recipe-title { color: var(--accent); font-weight: 600; }
 .sheet-recipe-text {
   display: flex;
   flex-direction: column;
