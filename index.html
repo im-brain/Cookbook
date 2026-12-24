@@ -35,7 +35,7 @@
          here (style.css), at the bottom (app.js), and the "Version" line on the home screen. -->
 
     <!-- Load the look of the page from style.css. -->
-    <link rel="stylesheet" href="style.css?v=40">
+    <link rel="stylesheet" href="style.css?v=41">
   </head>
 
   <body>
@@ -139,6 +139,13 @@
           <svg class="icon chevron"><use href="#icon-chevron"/></svg>
         </button>
 
+        <!-- Food to use soon (Version 41). Tapping it opens the fridge box. js/fridge-ui.js fills it in. -->
+        <button type="button" class="backup-nudge fridge-nudge" id="fridge-nudge" hidden>
+          <svg class="icon"><use href="#icon-fridge"/></svg>
+          <span><strong>Use soon:</strong> <span id="fridge-nudge-text"></span></span>
+          <svg class="icon chevron"><use href="#icon-chevron"/></svg>
+        </button>
+
         <!-- Shown when the same recipe was changed in the same place on two devices. You choose which to keep.
              js/sync-ui.js builds the contents. -->
         <div class="card conflict-card" id="conflict-card" hidden>
@@ -159,13 +166,34 @@
           <button type="button" class="button button-secondary" id="pick-close">Close</button>
         </div>
 
-        <!-- ----- "What's in my fridge?" (Version 38) ----- -->
+        <!-- ----- "What's in my fridge?" (Version 37; saved list with dates, Version 41) ----- -->
+        <!-- js/fridge-ui.js fills in the list and the recipe suggestions. -->
         <div class="card fridge-card" id="fridge-card" hidden>
-          <p class="pick-heading">What's in my fridge?</p>
-          <label class="hint" for="fridge-input">Type what you have, with commas. Salt, pepper, water, oil and your Shopping "always have" items count automatically.</label>
-          <textarea id="fridge-input" rows="2" placeholder="eggs, spinach, rice" autocomplete="off" autocorrect="off" autocapitalize="none"></textarea>
+          <h2 class="fridge-title" id="fridge-title" tabindex="-1">What's in my fridge?</h2>
+          <ul class="fridge-list" id="fridge-list" hidden></ul>
+          <!-- "Removed chicken. Undo" -->
+          <div class="fridge-undo" id="fridge-undo" role="status" hidden>
+            <span id="fridge-undo-text"></span>
+            <button type="button" id="fridge-undo-button">Undo</button>
+          </div>
+
+          <label class="hint" for="fridge-input">Add food that might go bad, with commas between. Or just type to search without saving.</label>
+          <textarea id="fridge-input" rows="2" placeholder="chicken, spinach" autocomplete="off" autocorrect="off" autocapitalize="none"></textarea>
+          <div class="chips" id="fridge-when" role="radiogroup" aria-label="Use by">
+            <label class="chip"><input type="radio" name="fridge-when" value="" checked><span>No date</span></label>
+            <label class="chip"><input type="radio" name="fridge-when" value="2"><span>2 days</span></label>
+            <label class="chip"><input type="radio" name="fridge-when" value="5"><span>5 days</span></label>
+            <label class="chip"><input type="radio" name="fridge-when" value="7"><span>1 week</span></label>
+            <label class="chip"><input type="radio" name="fridge-when" value="pick"><span>Pick a date</span></label>
+          </div>
+          <input type="date" id="fridge-date" aria-label="Use-by date" hidden>
+          <button type="button" class="button" id="fridge-add">Add to my fridge</button>
+          <p class="pick-message" id="fridge-add-message" role="status" hidden></p>
+
+          <h3 class="fridge-subtitle" id="fridge-results-title" hidden>What you could cook</h3>
           <div id="fridge-results"></div>
           <p class="pick-message" id="fridge-message" hidden></p>
+          <p class="hint">Salt, pepper, water, oil and your Shopping “always have” items count automatically. This list stays on this device.</p>
           <button type="button" class="button button-secondary" id="fridge-close">Close</button>
         </div>
 
@@ -235,7 +263,7 @@
         <p class="empty-note" id="empty-note" hidden>No recipes yet. Tap the round <strong>+</strong> button at the top to add your first one.</p>
 
         <!-- Shows which version of the cookbook this phone has. Raise it with every update. -->
-        <p class="version">Version 40</p>
+        <p class="version">Version 41</p>
       </section>
 
       <!-- ===================== THIS WEEK SCREEN (Version 31) ===================== -->
@@ -905,23 +933,23 @@
       </div>
     </div>
 
-    <script src="vendor/supabase.js?v=40"></script>
-    <script src="js/ingredients.js?v=40"></script>
-    <script src="js/plan.js?v=40"></script>
-    <script src="js/shopping.js?v=40"></script>
-    <script src="js/sync.js?v=40"></script>
-    <script src="js/plan-sync.js?v=40"></script>
-    <script src="js/shopping-sync.js?v=40"></script>
-    <script src="js/photos.js?v=40"></script>
-    <script src="js/auth.js?v=40"></script>
-    <script src="js/cookbook-views.js?v=40"></script>
-    <script src="app.js?v=40"></script>
-    <script src="js/plan-ui.js?v=40"></script>
-    <script src="js/shopping-ui.js?v=40"></script>
-    <script src="js/fridge.js?v=40"></script>
-    <script src="js/fridge-ui.js?v=40"></script>
-    <script src="js/planner.js?v=40"></script>
-    <script src="js/planner-ui.js?v=40"></script>
-    <script src="js/sync-ui.js?v=40"></script>
+    <script src="vendor/supabase.js?v=41"></script>
+    <script src="js/ingredients.js?v=41"></script>
+    <script src="js/plan.js?v=41"></script>
+    <script src="js/shopping.js?v=41"></script>
+    <script src="js/sync.js?v=41"></script>
+    <script src="js/plan-sync.js?v=41"></script>
+    <script src="js/shopping-sync.js?v=41"></script>
+    <script src="js/photos.js?v=41"></script>
+    <script src="js/auth.js?v=41"></script>
+    <script src="js/cookbook-views.js?v=41"></script>
+    <script src="app.js?v=41"></script>
+    <script src="js/plan-ui.js?v=41"></script>
+    <script src="js/shopping-ui.js?v=41"></script>
+    <script src="js/fridge.js?v=41"></script>
+    <script src="js/fridge-ui.js?v=41"></script>
+    <script src="js/planner.js?v=41"></script>
+    <script src="js/planner-ui.js?v=41"></script>
+    <script src="js/sync-ui.js?v=41"></script>
   </body>
 </html>

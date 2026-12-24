@@ -2710,6 +2710,61 @@ body.sheet-open { overflow: hidden; }
 .fridge-card textarea { width: 100%; margin: 8px 0 12px; }
 .fridge-card .hint { display: block; }
 #fridge-results { margin-bottom: 12px; }
+.fridge-status.soon { color: var(--warn); font-weight: 650; }
+/* The saved list (Version 41): one row per food; tapping it opens its choices underneath. */
+.fridge-title { margin: 0 0 8px; font-size: var(--text-lg); }
+.fridge-title:focus { outline: none; }
+.fridge-subtitle { margin: 24px 0 8px; }
+.fridge-list { list-style: none; margin: 0 0 16px; padding: 0; }
+.fridge-list li { border-bottom: 1px solid var(--rule); }
+.fridge-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fridge-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fridge-when { flex: none; font-size: var(--text-sm); color: var(--ink-soft); }
+.fridge-when.soon { color: var(--warn); font-weight: 650; }
+.fridge-when.past { color: var(--danger); font-weight: 650; }
+.fridge-row .chevron { flex: none; width: 18px; height: 18px; color: var(--ink-faint); transform: rotate(90deg); }
+.fridge-row[aria-expanded="true"] .chevron { transform: rotate(-90deg); }
+.fridge-panel { padding: 4px 0 16px; }
+.fridge-panel .chips { margin-bottom: 12px; }
+.fridge-date-label { display: block; margin-bottom: 12px; font-size: var(--text-sm); color: var(--ink-soft); }
+.fridge-panel-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fridge-panel-buttons .button { margin: 0; }
+.fridge-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0 0 0 14px;
+  border-radius: var(--r-md);
+  background: var(--paper-sunk);
+}
+.fridge-undo button {
+  flex: none;
+  min-width: 72px;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+#fridge-date { margin-top: 12px; }
+#fridge-add { margin: 16px 0 12px; }
 .fridge-result { margin: 0 0 12px; }
 .fridge-result .pick-result { margin-bottom: 4px; }
 .fridge-status { margin: 0 4px; font-size: 0.9rem; color: var(--ink-soft); }

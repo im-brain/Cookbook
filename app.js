@@ -1659,7 +1659,7 @@ async function buildBackupFile(recipes) {
   }
   const backup = {
     app: "my-cookbook",
-    formatVersion: 5,   // 5 = shopping list choices (Version 34); 4 = meal plan (Version 31); 3 = photos (Version 30); 2 = structured ingredients (Version 26); older files still import
+    formatVersion: 6,   // 6 = fridge list (Version 41); 5 = shopping list choices (Version 34); 4 = meal plan (Version 31); 3 = photos (Version 30); 2 = structured ingredients (Version 26); older files still import
     exportedAt: todayAsText(),
     recipes: recipes
   };
@@ -1670,6 +1670,9 @@ async function buildBackupFile(recipes) {
   // Version 34: ticks, extras, pantry and aisle choices go along (left out while there are none).
   const shopping = typeof loadShopping === "function" ? loadShopping() : null;
   if (shopping && !isShoppingEmpty(shopping)) { backup.shopping = shopping; }
+  // Version 41: the fridge list goes along (left out while it is empty).
+  const fridge = typeof loadFridge === "function" ? loadFridge() : null;
+  if (fridge && fridge.items.length > 0) { backup.fridge = fridge; }
   const fileName = "cookbook-backup-" + todayAsText() + ".json";
   return new File([JSON.stringify(backup, null, 2)], fileName, { type: "application/json" });
 }
@@ -1799,10 +1802,12 @@ function importBackupText(text) {
   let filePhotos = {};
   let filePlan = { entries: [] };
   let fileShopping = cleanShopping(null);
+  let fileFridge = cleanFridge(null);
   try {
     const data = JSON.parse(text);
     if (data && !Array.isArray(data) && data.plan && typeof loadPlan === "function") { filePlan = cleanPlan(data.plan); }
     if (data && !Array.isArray(data) && data.shopping) { fileShopping = cleanShopping(data.shopping); }
+    if (data && !Array.isArray(data) && data.fridge) { fileFridge = cleanFridge(data.fridge); }
     fileRecipes = Array.isArray(data) ? data : (data && data.app === "my-cookbook" ? data.recipes : null);
     if (data && data.photos && typeof data.photos === "object" && !Array.isArray(data.photos)) { filePhotos = data.photos; }
   } catch (error) {
@@ -1848,7 +1853,11 @@ function importBackupText(text) {
   const phoneShopping = typeof loadShopping === "function" ? loadShopping() : null;
   const shopMerge = phoneShopping && !isShoppingEmpty(fileShopping) ? mergeShopping(phoneShopping, fileShopping) : { shopping: phoneShopping, added: 0 };
 
-  if (added === 0 && updated === 0 && planMerge.added === 0 && shopMerge.added === 0) {
+  // Version 41: fridge items in the file that the phone doesn't have are added too.
+  const phoneFridge = loadFridge();   // null if damaged: then it is left alone
+  const fridgeMerge = phoneFridge ? mergeFridge(phoneFridge, fileFridge) : { fridge: null, added: 0 };
+
+  if (added === 0 && updated === 0 && planMerge.added === 0 && shopMerge.added === 0 && fridgeMerge.added === 0) {
     rememberBackup(cleaned); // the file is a backup of these recipes
     updateBackupReminder();
     showBackupMessage("Everything in that backup is already on your phone. Nothing to add.");
@@ -1862,6 +1871,7 @@ function importBackupText(text) {
   if (same) question += "• " + recipesWord(same) + " already on your phone " + (same === 1 ? "stays as it is" : "stay as they are") + ".\n";
   if (planMerge.added) question += "• " + planMerge.added + (planMerge.added === 1 ? " planned meal" : " planned meals") + " will be added to This Week.\n";
   if (shopMerge.added) question += "• " + shopMerge.added + (shopMerge.added === 1 ? " shopping list item or choice" : " shopping list items and choices") + " will be added.\n";
+  if (fridgeMerge.added) question += "• " + fridgeMerge.added + (fridgeMerge.added === 1 ? " fridge item" : " fridge items") + " will be added.\n";
   question += "Nothing on your phone will be deleted. Go ahead?";
   if (!window.confirm(question)) {
     showBackupMessage("Import cancelled. Nothing was changed.");
@@ -1887,11 +1897,13 @@ function importBackupText(text) {
   rememberBackup(cleaned); // the file is a backup of these recipes
   if (planMerge.added > 0) { savePlan(planMerge.plan); }
   if (shopMerge.added > 0) { writeShopping(shopMerge.shopping); }
+  const fridgeSaved = fridgeMerge.added > 0 && storeFridge(fridgeMerge.fridge);
 
   let done = "✓ Imported: " + recipesWord(added) + " added";
   if (updated) done += ", " + updated + " replaced";
   if (planMerge.added) done += ", " + planMerge.added + (planMerge.added === 1 ? " planned meal" : " planned meals") + " added";
   if (shopMerge.added) done += ", " + shopMerge.added + " shopping list " + (shopMerge.added === 1 ? "item" : "items") + " added";
+  if (fridgeSaved) done += ", " + fridgeMerge.added + " fridge " + (fridgeMerge.added === 1 ? "item" : "items") + " added";
   done += ".";
   if (skipped) done += " " + recipesWord(skipped) + " in the file couldn't be read and were skipped.";
   showBackupMessage(done);
