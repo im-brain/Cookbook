@@ -3,7 +3,9 @@
 A personal cookbook website that I use on my iPhone.
 How we work and the reasons behind each decision are in `CLAUDE.md`.
 
-## Current status (2026-12-11)
+## Current status (2026-12-24)
+
+- **Version 41 (in review, not yet confirmed on the phone): fridge list with dates.** Step 1 of **Fridge dates** below. Next, once it's confirmed: step 2.
 
 - **Version 40 (merged and confirmed on the phone, 2026-12-11): Quick add.** Type just a dish's name in the New recipe form's "Fill in automatically" box and tap **Add**, or type a new name in This Week's dinner sheet and tap **+ Add "…" as a new recipe**. Version 39 (Plan for me) is merged. Nothing is planned next; ask the user.
 
@@ -168,6 +170,13 @@ The full proposal (mockups, data model, Supabase limits, migration steps) is the
 
 Also decided: a deleted recipe goes to **"Recently deleted" for 30 days** (from the sync phases on).
 
+## Fridge dates — steps 1–3 (user's idea, 2026-12-24)
+
+- [x] **Step 1 (Version 41):** a saved fridge list with optional dates, a "Use soon" note on the Cookbook screen, recipes that use food due soon come first, included in backups. On one device.
+- [ ] **Step 2:** **Plan for me** starts with the saved fridge list and puts dinners that use food due soon earlier in the week.
+- [ ] **Step 3:** the list syncs between iPhone and iPad (a new Supabase table; the user runs its SQL once, like the shopping list).
+- Maybe later: offer to add items ticked off in Shopping to the fridge list.
+
 ## Later — in this order (after the redesign)
 
 0. *(Done / dropped 2026-11-09: "Suggest from my fridge" is Version 37; the AI upgrade below was dropped, see Current status.)*
@@ -250,3 +259,4 @@ Also decided: a deleted recipe goes to **"Recently deleted" for 30 days** (from 
 - 2026-11-11 — Version 39 built in one autonomous session (the user's explicit request, for this feature only): **Plan for me** (new `js/planner.js`, `js/planner-ui.js`, `tests/planner.test.js` with 134 checks; screen, two bottom sheets and icons in `index.html`; styles in `style.css`; small wiring in `app.js`; two more exports in `js/fridge.js`) and a **near-black Dark Mode** (dark colour settings only). No new storage for recipes, plan or shopping; no backup, sync or Supabase change; one new device-only key `cookbook.planner` for the remembered choices. Checked: all 9 Node test files pass (572 checks), 76 screen checks on simulated iPhone 13, iPhone SE, iPad Pro 11 (both ways), light and dark. Left on the branch for review; not merged.
 - 2026-12-11 — Version 40: **Quick add** (user's request: add basic recipes like "Chicken pesto with spaghetti squash" on the fly). On the New recipe form, typing just a dish's name (one line, not a link) in the "✨ Fill in automatically" box turns its button into **Add**, which saves at once as a "My own" recipe with a guess at the main ingredients (name cut at "with", "and", "&", "+", ",", "w/", "over"; none if there is nothing to cut). On This Week, typing a name that isn't a saved recipe in the dinner sheet shows **+ Add "…" as a new recipe**, which saves it and picks it for that day. New `guessIngredientsFromName` in `js/ingredients.js` (checks in `tests/ingredients.test.js`, 119 in all); `makeQuickRecipe` / `quickAddFromForm` in `app.js`; `quickAddInSheet` in `js/plan-ui.js`. No storage, backup or sync change. Checked: all Node tests pass; simulated iPhone 13, light and dark.
 - 2026-12-11 — Version 40 merged and confirmed on the user's phone ("It worked"). Notes only (no version change).
+- 2026-12-24 — Version 41: **fridge list with dates** (user's idea; plan approved the same day). "What's in my fridge?" now saves a list with optional use-by dates, shows a "Use soon" note on the Cookbook screen, and puts recipes that use food due soon first. Used it / Tossed it with Undo. Backups are format 6. Checked with 49 Node checks and on a simulated iPhone in light and dark mode (add, change date, remove, undo, new day, backup and import, damaged data).
